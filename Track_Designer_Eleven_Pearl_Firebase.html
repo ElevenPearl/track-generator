@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Track Designer - Eleven Pearl</title>
+<style>
+:root{--bg:#f3f6fb;--pn:#fff;--tx:#222;--mu:#6b7280;--bd:#dfe4ec;--bt:#c9c4c4;--ac:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--pn:#1e2228;--tx:#e8eaed;--mu:#9aa3ae;--bd:#333a44;--bt:#4a4f58;--ac:#6c9cff;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--pn);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.brand b{font-size:18px;display:block;line-height:1.1}.brand small{color:var(--mu);font-size:12px}.sp{flex:1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--bt);border:0;border-radius:8px;padding:8px 14px;cursor:pointer;color:#111}
+button:hover{filter:brightness(.95)}button.on{background:var(--ac);color:#fff}button.pri{background:var(--ac);color:#fff}button.ghost{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--pn)}
+input[type=color]{padding:2px;height:38px}input[type=checkbox]{width:auto}
+.wrap{display:flex;gap:16px;padding:16px;align-items:flex-start;max-width:1500px;margin:0 auto}
+#side{width:300px;flex:0 0 300px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--pn);border-radius:14px;padding:14px;box-shadow:0 1px 6px #0001}
+.lab{display:block;color:var(--mu);font-size:13px;margin:10px 0 4px}.lab:first-child{margin-top:0}
+.r{display:flex;gap:8px;align-items:center}.r>input,.r>select{flex:1;min-width:0}.r>button{flex:0 0 auto}
+hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
+h4{margin:0 0 8px;font-size:13px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 .lab{margin-top:0}
+#cvc{background:linear-gradient(180deg,#eef4ff,#fafcff);padding:8px}svg{width:100%;height:auto;display:block}
+#err{color:#c62828;font-size:13px;min-height:18px;display:block;margin-top:6px}
+small,.hint{color:var(--mu);font-size:13px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 2px;border-bottom:1px solid var(--bd);text-align:left}td:last-child,th:last-child{text-align:right}
+footer{text-align:center;color:var(--mu);font-size:12px;padding:14px}
+#ov{position:fixed;inset:0;background:#000b;z-index:9;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;overflow:auto}#ov[hidden]{display:none}#ov img{max-width:100%;background:#fff}
+.box{background:var(--pn);border-radius:12px;padding:14px;width:100%;max-width:580px;max-height:92vh;overflow:auto}
+.li{border-bottom:1px solid var(--bd);padding:8px 0}.li b{display:block}
+@media(max-width:860px){.wrap{flex-direction:column;padding:10px}#side{position:static;width:100%;flex:none;max-height:none}#main{width:100%}}
+</style></head><body>
+<header><div class="brand"><b>Eleven Pearl</b><small>The Name Of Lighting Art</small></div><span class="sp"></span>
+<button id="bD">Drawings</button><button id="bN">New</button><button id="bU" class="ghost">Undo</button><button id="bR" class="ghost">Redo</button><button id="bX" class="pri">Export</button></header>
+<div class="wrap">
+<aside id="side" class="card">
+ <label class="lab">Profile Type</label>
+ <select id="pt"><option value="straight">Profile</option><option value="bend">Bendable Profile</option><option value="L">L-Shape Profile</option><option value="quad">4-Side Profile (rectangle)</option></select>
+ <label class="lab">Profile Thickness</label>
+ <select id="pw"><option value="35">35 mm profile</option><option value="25">25 mm profile</option></select>
+ <div id="quadf" style="display:none"><div class="g2"><div><label class="lab">Length (ft)</label><input id="ql" type="number" step="any"></div><div><label class="lab">Width (ft)</label><input id="qw" type="number" step="any"></div></div></div>
+ <label class="lab" id="tll">Total Profile Length (ft)</label>
+ <div class="r"><input id="tl" type="number" step="any"><button id="apply">Apply</button></div>
+ <div id="bendf">
+  <label class="lab">Bend Point (ft from start)</label><input id="bp" type="number" step="any">
+  <div class="g2"><div><label class="lab" style="margin-top:10px">Bend Angle (°)</label><input id="ba" type="number" step="any"></div><div id="brw"><label class="lab" style="margin-top:10px">Bend Radius (ft)</label><input id="br" type="number" step="any"></div></div>
+  <label class="lab">Second Profile Length (ft) – automatic</label><input id="sl" disabled>
+ </div>
+ <span id="err"></span>
+ <hr>
+ <label class="lab">Diffuser (ft)</label><div class="r"><input id="dl" type="number" step="any" value="3"><button id="addD">Add Diffuser</button></div>
+ <label class="lab">Lenia (heads)</label><div class="r"><select id="lh"><option value="5">5-head</option><option value="6">6-head</option></select><button id="addLe">Add Lenia</button></div>
+ <label class="lab">Spot</label><button id="addS">Add Spot</button>
+ <label class="lab">Note / Label</label><div class="r"><input id="note" placeholder="Enter text"><button id="addN">Add</button></div>
+ <label class="lab">Dimensions</label><div class="r"><select id="dm"><option value="auto">Auto (parallel to profile)</option><option value="aligned">Aligned (free angle)</option><option value="h">Horizontal</option><option value="v">Vertical</option></select><button data-tool="dim">Add Dimension</button></div>
+ <label class="lab">Arrows &amp; lines</label><div class="r"><button data-tool="arrow">Arrow</button><button data-tool="line">Line</button><button data-tool="rect">Rectangle</button></div>
+ <p class="hint" id="hint">Click SVG to place start and end. Double-click text to edit. Use × to delete.</p>
+</aside>
+<section id="main">
+ <div class="card"><div class="g2"><div><label class="lab">Name</label><input id="d_name" placeholder="Customer / drawing name"></div><div><label class="lab">Date</label><input id="d_date" type="date"></div></div></div>
+ <div class="card" id="cvc"><svg id="s"></svg></div>
+ <div class="card" id="edit" hidden></div>
+ <div class="card"><label class="lab">Description</label><textarea id="d_desc" rows="3" placeholder="Enter product description, specifications, or remarks"></textarea></div>
+ <div class="card"><h4>Items</h4><div id="items"></div><p class="hint" id="st">&nbsp;</p></div>
+</section></div>
+<footer>ELEVEN PEARL HOUSE — SURAT • 9898614926</footer>
+<div id="ov" hidden></div>
+
+<script id="eng">
+// ===== GEOMETRY ENGINE (pure functions, no DOM) =====
+// Local frame: profile starts at (0,0) heading +x; y points down. World = translate(x,y) · rotate(rot) · local.
+const E=(()=>{
+const D=Math.PI/180,hyp=Math.hypot;
+const FT=304.8;
+function fmtFI(mm){let i=Math.round(mm/25.4*10)/10,ft=Math.floor(i/12+1e-9),r=Math.round((i-ft*12)*10)/10;if(r>=12){ft++;r=0}return `${ft}' ${+r.toFixed(1)}"`}
+function xf(o,p){const r=(o.rot||0)*D,c=Math.cos(r),s=Math.sin(r);return[o.x+p[0]*c-p[1]*s,o.y+p[0]*s+p[1]*c]}
+function prof(o){
+ const a=Math.max(0,o.a),b=Math.max(0,o.b||0),A=(o.ang||0)*D;
+ const an={start:[0,0],end:[a,0]};let d=`M0 0L${a} 0`,len=a,arc=0,pts=[[0,0],[a,0]];
+ if(o.type==='quad'){an.c1=[a,0];an.c2=[a,b];an.c3=[0,b];an.end=[0,0];d=`M0 0L${a} 0L${a} ${b}L0 ${b}Z`;len=2*(a+b);pts=[[0,0],[a,0],[a,b],[0,b],[0,0]]}
+ else if(o.type==='L'){const e=[a+b*Math.cos(A),b*Math.sin(A)];an.bend=[a,0];an.end=e;d+=`L${e[0]} ${e[1]}`;len=a+b;pts.push(e)}
+ else if(o.type==='bend'){const sg=A<0?-1:1,r=o.r,c=[a,r*sg],v=[0,-r*sg],cs=Math.cos(A),sn=Math.sin(A);
+  const rp=t=>[c[0]+v[0]*Math.cos(t)-v[1]*Math.sin(t),c[1]+v[0]*Math.sin(t)+v[1]*Math.cos(t)];
+  const ae=rp(A),e=[ae[0]+b*cs,ae[1]+b*sn];arc=r*Math.abs(A);an.bend=[a,0];an.bendEnd=ae;an.end=e;
+  d+=`A${r} ${r} 0 ${Math.abs(A)>Math.PI?1:0} ${sg>0?1:0} ${ae[0]} ${ae[1]}L${e[0]} ${e[1]}`;len=a+arc+b;
+  for(let i=1;i<24;i++)pts.push(rp(A*i/24));pts.push(ae,e)}
+ return{d,length:len,arc,an,pts}}
+function segs(o){const a=Math.max(0,o.a),b=Math.max(0,o.b||0),A=(o.ang||0)*D,S=[{k:'l',p0:[0,0],p1:[a,0],len:a}];
+ if(o.type==='quad'){S.push({k:'l',p0:[a,0],p1:[a,b],len:b},{k:'l',p0:[a,b],p1:[0,b],len:a},{k:'l',p0:[0,b],p1:[0,0],len:b})}
+ else if(o.type==='L'){const e=[a+b*Math.cos(A),b*Math.sin(A)];S.push({k:'l',p0:[a,0],p1:e,len:b})}
+ else if(o.type==='bend'){const sg=A<0?-1:1,r=o.r,c=[a,r*sg],v=[0,-r*sg],cs=Math.cos(A),sn=Math.sin(A);
+  const rp=t=>[c[0]+v[0]*Math.cos(t)-v[1]*Math.sin(t),c[1]+v[0]*Math.sin(t)+v[1]*Math.cos(t)],ae=rp(A);
+  S.push({k:'a',r,sg,A,rp,len:r*Math.abs(A)},{k:'l',p0:ae,p1:[ae[0]+b*cs,ae[1]+b*sn],len:b})}
+ return S}
+const pt=(g,t)=>g.k==='l'?[g.p0[0]+(g.p1[0]-g.p0[0])*t,g.p0[1]+(g.p1[1]-g.p0[1])*t]:g.rp(g.A*t);
+function pointAt(o,s){let pos=0;const sg=segs(o);for(const g of sg){if(s<=pos+g.len||g===sg[sg.length-1])return pt(g,g.len>0?Math.min(1,Math.max(0,(s-pos)/g.len)):0);pos+=g.len}}
+function tangentAt(o,s){const T=prof(o).length,p=pointAt(o,Math.max(0,s-.5)),q=pointAt(o,Math.min(T,s+.5));return Math.atan2(q[1]-p[1],q[0]-p[0])/D}
+function nearestS(o,p){const T=prof(o).length,N=Math.max(60,Math.ceil(T/4));let bs=0,bd=1e18;for(let i=0;i<=N;i++){const s=T*i/N,q=pointAt(o,s),d=hyp(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;bs=s}}return bs}
+function subPath(o,s0,s1){let pos=0,d='';s0=Math.max(0,s0);
+ for(const g of segs(o)){const g0=pos,g1=pos+g.len;pos=g1;const lo=Math.max(s0,g0),hi=Math.min(s1,g1);if(hi-lo<1e-9)continue;
+  const t0=(lo-g0)/g.len,t1=(hi-g0)/g.len,q0=pt(g,t0),q1=pt(g,t1);
+  if(g.k==='l')d+=(d?'':`M${q0[0]} ${q0[1]}`)+`L${q1[0]} ${q1[1]}`;
+  else d+=(d?'':`M${q0[0]} ${q0[1]}`)+`A${g.r} ${g.r} 0 ${Math.abs(g.A*(t1-t0))>Math.PI?1:0} ${g.sg>0?1:0} ${q1[0]} ${q1[1]}`}
+ return d}
+// Dimension that FOLLOWS the bendable profile between arc-length s0..s1: straight legs are offset in parallel, the curve gets a concentric arc (radius r+off). off>0 = outside of the bend.
+const anchorS=(o,k)=>{const a=Math.max(0,o.a),L=o.type==='bend'?o.r*Math.abs((o.ang||0)*D):0;return{start:0,bend:a,bendEnd:a+L,end:a+L+Math.max(0,o.b||0)}[k]};
+function pdim(o,s0,s1,off){if(o.type!=='bend'||!isFinite(s0+s1))return null;
+ const a=Math.max(0,o.a),A=(o.ang||0)*D,sg=A<0?-1:1,r=o.r,L=r*Math.abs(A),T=a+L+Math.max(0,o.b||0);
+ if(s0>s1)[s0,s1]=[s1,s0];s0=Math.max(0,s0);s1=Math.min(T,s1);
+ const O=s=>{const t=s<=a?0:s>=a+L?A:A*(s-a)/L;return[sg*Math.sin(t),-sg*Math.cos(t)]},Q=s=>{const p=pointAt(o,s),n=O(s);return[p[0]+n[0]*off,p[1]+n[1]*off]};let d='';
+ [[0,a],[a,a+L],[a+L,T]].forEach(([g0,g1],i)=>{const lo=Math.max(s0,g0),hi=Math.min(s1,g1);if(hi-lo<1e-9)return;const p=Q(lo),q=Q(hi),m=d?'':`M${p[0]} ${p[1]}`;
+  if(i===1){const rho=Math.max(r+off,1e-6);d+=m+`A${rho} ${rho} 0 ${Math.abs(A*(hi-lo)/L)>Math.PI?1:0} ${sg>0?1:0} ${q[0]} ${q[1]}`}else d+=m+`L${q[0]} ${q[1]}`});
+ const m=(s0+s1)/2;return{d,len:s1-s0,q0:Q(s0),q1:Q(s1),n0:O(s0),n1:O(s1),qm:Q(m),out:O(m),ang:tangentAt(o,m)}}
+const anchorW=(o,k)=>{const a=prof(o).an[k];return a?xf(o,a):null};
+const secondFor=(o,T)=>T-prof({...o,b:0}).length;
+function dim(d,P1,P2){
+ const dx=P2[0]-P1[0],dy=P2[1]-P1[1];let u,val;
+ if(d.mode==='h'){u=[dx<0?-1:1,0];val=Math.abs(dx)}else if(d.mode==='v'){u=[0,dy<0?-1:1];val=Math.abs(dy)}
+ else{val=hyp(dx,dy);u=val>1e-9?[dx/val,dy/val]:[1,0]}
+ const n=[-u[1],u[0]],base=P1[0]*n[0]+P1[1]*n[1]+d.off;
+ const q=P=>{const t=base-(P[0]*n[0]+P[1]*n[1]);return{p:[P[0]+n[0]*t,P[1]+n[1]*t],t}};
+ const a=q(P1),b=q(P2);let ang=Math.atan2(u[1],u[0])/D;if(ang>90)ang-=180;else if(ang<=-90)ang+=180;
+ return{u,n,val,q1:a.p,q2:b.p,t1:a.t,t2:b.t,ang,up:[Math.sin(ang*D),-Math.cos(ang*D)]}}
+return{prof,xf,anchorW,secondFor,dim,pdim,anchorS,fmtFI,FT,pointAt,tangentAt,nearestS,subPath}})();
+</script>
+<script id="tst">
+// ===== AUTOMATED GEOMETRY TESTS =====
+const TESTS=(()=>{const T=[],eq=(n,a,b,e=1e-6)=>T.push([n,Math.abs(a-b)<=e,`${a} vs ${b}`]),ok=(n,v)=>T.push([n,!!v,String(v)]);
+{const p=E.prof({type:'L',a:3000,b:2000,ang:90});eq('L length',p.length,5000);eq('L end x',p.an.end[0],3000);eq('L end y',p.an.end[1],2000)}
+{const p=E.prof({type:'L',a:3000,b:2000,ang:60});eq('L60 end x',p.an.end[0],4000);eq('L60 end y',p.an.end[1],2000*Math.sin(Math.PI/3))}
+{const p=E.prof({type:'L',a:3000,b:2000,ang:-90});eq('L-90 end y',p.an.end[1],-2000)}
+{const w=E.xf({x:100,y:50,rot:90},[3000,2000]);eq('rotate90 x',w[0],-1900);eq('rotate90 y',w[1],3050)}
+{const p=E.prof({type:'bend',a:1000,b:1000,r:500,ang:90});eq('bend length',p.length,2000+Math.PI/2*500);eq('bend arc end x',p.an.bendEnd[0],1500);eq('bend arc end y',p.an.bendEnd[1],500);eq('bend end x',p.an.end[0],1500);eq('bend end y',p.an.end[1],1500);
+ eq('bend radius',Math.hypot(p.an.bendEnd[0]-1000,p.an.bendEnd[1]-500),500)}
+{const p=E.prof({type:'bend',a:1000,b:1000,r:500,ang:-90});eq('bend-90 end y',p.an.end[1],-1500)}
+{const p=E.prof({type:'bend',a:1000,b:700,r:500,ang:180});eq('bend180 end x',p.an.end[0],300);eq('bend180 end y',p.an.end[1],1000)}
+{const o={type:'bend',a:1000,r:500,ang:45},b=E.secondFor(o,5000);eq('total->second',E.prof({...o,b}).length,5000)}
+{const o={type:'L',a:2000,ang:90};eq('L secondFor',E.secondFor(o,5000),3000);ok('too-short total negative',E.secondFor(o,1500)<0)}
+{const g=E.dim({mode:'aligned',off:100},[0,0],[3000,4000]);eq('dim aligned',g.val,5000);eq('dim line len',Math.hypot(g.q2[0]-g.q1[0],g.q2[1]-g.q1[1]),5000);eq('dim offset',Math.hypot(g.q1[0],g.q1[1]),100)}
+eq('dim h',E.dim({mode:'h',off:50},[0,0],[3000,4000]).val,3000);eq('dim v',E.dim({mode:'v',off:50},[0,0],[3000,4000]).val,4000);
+{const g=E.dim({mode:'aligned',off:50},[3000,0],[0,0]);ok('dim text upright',g.ang>-90&&g.ang<=90)}
+{const o={type:'L',a:3000,b:2000,ang:90,x:0,y:0,rot:90},e=E.anchorW(o,'end');eq('anchor rotated x',e[0],-2000);eq('anchor rotated y',e[1],3000)}
+{const o={type:'bend',a:1000,b:1000,r:500,ang:90},p=E.prof(o),arc=Math.PI/2*500;
+ eq('pointAt bend start',E.pointAt(o,1000)[0],1000);const m=E.pointAt(o,1000+arc/2);eq('pointAt arc mid radius',Math.hypot(m[0]-1000,m[1]-500),500);
+ eq('pointAt end x',E.pointAt(o,p.length)[0],1500);eq('pointAt end y',E.pointAt(o,p.length)[1],1500);
+ ok('subPath line only',E.subPath(o,200,800)==='M200 0L800 0');ok('subPath spans arc',/^M500 0L1000 0A500 500 0 0 1 /.test(E.subPath(o,500,1000+arc+300)));
+ const s=E.nearestS(o,m);ok('nearestS on arc',Math.abs(s-(1000+arc/2))<8);eq('tangent start',E.tangentAt(o,500),0,1e-6);eq('tangent after arc',E.tangentAt(o,p.length-100),90,1e-6)}
+{const o={type:'L',a:2000,b:1000,ang:90};ok('subPath L across corner',E.subPath(o,1500,2500)==='M1500 0L2000 0L2000 500');eq('tangent L leg2',E.tangentAt(o,2500),90)}
+{const o={type:'straight',a:3000,b:0};ok('nearestS straight',Math.abs(E.nearestS(o,[1250,80])-1250)<6)}
+{const o={type:'quad',a:3000,b:1000},p=E.prof(o);eq('quad perimeter',p.length,8000);eq('quad c2 x',p.an.c2[0],3000);eq('quad c2 y',p.an.c2[1],1000);
+ const q=E.pointAt(o,3500);eq('quad side2 x',q[0],3000);eq('quad side2 y',q[1],500);const r=E.pointAt(o,5500);eq('quad side3 x',r[0],1500);eq('quad side3 y',r[1],1000);
+ eq('quad tangent side2',E.tangentAt(o,3500),90);eq('quad tangent side3',Math.abs(E.tangentAt(o,5500)),180);
+ ok('quad subPath around corner',E.subPath(o,2500,3500)==='M2500 0L3000 0L3000 500');ok('quad nearestS side3',Math.abs(E.nearestS(o,[1500,1030])-5500)<6);ok('quad closes',/Z$/.test(p.d));eq('quad pointAt end',E.pointAt(o,8000)[1],0)}
+{const o={type:'bend',a:1000,b:500,r:500,ang:90},arc=Math.PI/2*500,d=E.pdim(o,1000,1000+arc,100);eq('pdim arc length',d.len,arc);eq('pdim q0 y',d.q0[1],-100);eq('pdim q1 x',d.q1[0],1600);eq('pdim mid radius',Math.hypot(d.qm[0]-1000,d.qm[1]-500),600);eq('pdim text angle',d.ang,45,1e-4);ok('pdim arc radius',/A600 600/.test(d.d));
+ const f=E.pdim(o,E.anchorS(o,'start'),E.anchorS(o,'end'),100);eq('pdim full length',f.len,1000+arc+500);eq('pdim full end x',f.q1[0],1600);eq('pdim full end y',f.q1[1],1000);ok('pdim path has line+arc+line',/^M0 -100L1000 -100A600 600.*L1600 /.test(f.d));
+ const n=E.pdim({...o,ang:-90},1000,1000+arc,100);eq('pdim mirrored q0 y',n.q0[1],100);eq('pdim mirrored q1 y',n.q1[1],-500);ok('pdim only for bend',E.pdim({type:'L',a:1,b:1,ang:90},0,1,10)===null);eq('anchorS bendEnd',E.anchorS(o,'bendEnd'),1000+arc)}
+ok('9 ft',E.fmtFI(9*304.8)==`9' 0"`);ok('9 ft 3 in',E.fmtFI(9*304.8+76.2)==`9' 3"`);ok('half inch',E.fmtFI(9*304.8+12.7)==`9' 0.5"`);ok('rounds up to 10 ft',E.fmtFI(3047.9)==`10' 0"`);ok('5.5 in',E.fmtFI(139.7)==`0' 5.5"`);
+return T})();
+if(typeof module!=='undefined')module.exports=TESTS;
+</script>
+<script>
+// ===== APP =====
+const LK='ep-drawings-v2',$=q=>document.querySelector(q),svg=$('#s'),FT=E.FT;
+function uid(){return Math.random().toString(36).slice(2,9)}
+const today=()=>new Date().toISOString().slice(0,10);
+const LEN={5:139.7,6:127},SPOT_R=76.2; // fixed product sizes (mm): 5-head 5.5in, 6-head 5in, spot 6in diameter
+const poOf=p=>{if(p.type==='quad')return{type:'quad',a:p.first,b:p.second??p.first/2,ang:0,r:0,x:0,y:0,rot:0,w:p.thick};const o={type:p.type,a:p.type==='straight'?p.total:p.first,ang:p.ang,r:p.r,x:0,y:0,rot:0,w:p.thick};o.b=p.type==='straight'?0:Math.max(0,E.secondFor(o,p.total));return o};
+function autoDims(s){s.objs=s.objs.filter(o=>!o.auto);const t=s.prof.type,g=s.prof.ang<0?-1:1,
+ mk=(a,b,off)=>({id:uid(),t:'dim',auto:true,mode:'aligned',p1:{ref:1,pt:a},p2:{ref:1,pt:b},off,text:'',size:14,sw:1,color:'#111111'});
+ s.objs.unshift(...(t==='straight'?[mk('start','end',-50)]:t==='quad'?[mk('start','c1',-50),mk('c1','c2',-50)]:t==='L'?[mk('start','bend',-50*g),mk('bend','end',-50*g)]:['start>bend','bend>bendEnd','bendEnd>end'].map(k=>({id:uid(),t:'pdim',auto:true,from:k.split('>')[0],to:k.split('>')[1],off:50,text:'',size:14,sw:1,color:'#111111',side:'above'}))))}
+const blank=()=>{const s={id:uid(),name:'',date:today(),desc:'',touched:false,updated:Date.now(),prof:{type:'straight',thick:35,total:9*FT,first:4.5*FT,ang:90,r:FT},objs:[]};autoDims(s);return s};
+let DB;try{DB=JSON.parse(localStorage.getItem(LK))}catch(e){}DB=DB&&DB.items?DB:{cur:null,items:{}};Object.values(DB.items).forEach(s=>s.objs.forEach(o=>{if(o.t==='adim'){o.t='pdim';o.from='bend';o.to='bendEnd'}else if(o.t==='dim'&&s.prof.type==='bend'&&o.p1&&o.p2&&o.p1.ref&&o.p2.ref&&o.mode!=='h'&&o.mode!=='v'){const po=poOf(s.prof),a=E.anchorS(po,o.p1.pt),b=E.anchorS(po,o.p2.pt);if(Math.max(a,b)>E.anchorS(po,'bend')+1&&Math.min(a,b)<E.anchorS(po,'bendEnd')-1){o.t='pdim';o.from=o.p1.pt;o.to=o.p2.pt;o.off=Math.max(20,Math.abs(o.off||50));delete o.p1;delete o.p2;delete o.mode}}}));
+let S=DB.items[DB.cur]||blank(),sel=null,undo=[],redo=[],tool='select',draft=null,stage=null,drag=null,EXP=false,FL=[],LY={k:1,ox:0,oy:0,H:340};
+const cur=()=>S.objs.find(o=>o.id===sel),pw=()=>S.prof.thick===35?36:26,T0=()=>E.prof(poOf(S.prof)).length;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const snapshot=()=>JSON.stringify({prof:S.prof,objs:S.objs});
+function hist(){undo.push(snapshot());if(undo.length>300)undo.shift();redo=[];S.touched=true}
+function restore(j){const s=JSON.parse(j);S.prof=s.prof;S.objs=s.objs;if(!cur())sel=null;fields();draw()}
+function delObj(id){S.objs=S.objs.filter(o=>o.id!==id);if(sel===id)sel=null}
+function save(){if(!S.touched&&!S.name&&!S.desc)return;S.updated=Date.now();DB.items[S.id]=S;DB.cur=S.id;
+ try{localStorage.setItem(LK,JSON.stringify(DB));$('#st').textContent='Saved locally · syncing…';if(window.epCloudSave)window.epCloudSave(S).catch(e=>{$('#st').textContent='Saved locally · cloud sync failed';console.error('Firestore save failed:',e)});else $('#st').textContent='Saved locally · cloud connecting…'}catch(e){$('#st').textContent='Could not save (storage full?)'}}
+function layout(){const p=E.prof(poOf(S.prof)),xs=p.pts.map(q=>q[0]),ys=p.pts.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),bw=Math.max(x1-x0,1),bh=y1-y0;
+ const k=Math.min(880/bw,bh>1?360/bh:1e9),top=110+(bh*k<150?25:0);return{k,ox:(1000-bw*k)/2-x0*k,oy:top-y0*k,H:Math.max(340,top+bh*k+60+70)}}
+function dpt(pr){if(pr.ref){const w=E.anchorW(poOf(S.prof),pr.pt);if(w){pr.x=w[0];pr.y=w[1]}}return[pr.x,pr.y]}
+const pathW=s=>{const o=poOf(S.prof);return E.xf(o,E.pointAt(o,s))};
+// where a dimension's text sits, and which direction counts as "above" for it
+const pds=o=>{const po=poOf(S.prof);return[o.s0??E.anchorS(po,o.from),o.s1??E.anchorS(po,o.to)]},numS=o=>{if(o.s0==null)[o.s0,o.s1]=pds(o)},pd=(o,off)=>E.pdim(poOf(S.prof),...pds(o),off);
+function textMid(o){const f=1/LY.k;if(o.t==='pdim'){const a=pd(o,o.off*f);return a?{p:a.qm,up:a.out}:{p:[0,0],up:[0,-1]}}const g=E.dim({mode:o.mode,off:o.off*f},dpt(o.p1),dpt(o.p2));return{p:[(g.q1[0]+g.q2[0])/2,(g.q1[1]+g.q2[1])/2],up:g.up}}
+// ---- rendering ----
+const ACC=()=>EXP?'#2563eb':'var(--ac)',HALO=()=>EXP?'#fff':'#f4f8ff';
+function profileSVG(f){const p=E.prof(poOf(S.prof));return `<path d="${p.d}" fill="none" stroke="#111" stroke-width="${pw()*f}" stroke-miterlimit="10"/>`}
+function R(o,k,s){const f=1/k,c=o.color||'#111',sw=(o.sw||2)*f,A=ACC();
+ const hit=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="${16*f}" stroke-linecap="round"/>`;
+ if(o.t==='diff'){const po=poOf(S.prof),T=E.prof(po).length,s0=Math.min(Math.max(0,o.from),T),d=E.subPath(po,s0,Math.min(T,s0+o.len));if(!d)return'';const w=pw()*f*.6;
+  return `<g data-id="${o.id}">${s?`<path d="${d}" fill="none" stroke="${A}" stroke-opacity=".5" stroke-width="${w+8*f}"/>`:''}<path d="${d}" fill="none" stroke="#fdd35c" stroke-width="${w}"/><path d="${d}" fill="none" stroke="transparent" stroke-width="${Math.max(pw()*f,16*f)}"/></g>`}
+ if(o.t==='lenia'){const po=poOf(S.prof),p=pathW(o.s),th=E.tangentAt(po,o.s),n=o.heads,L=Math.max(LEN[n],22*f),lw=(pw()-8)*f,dr=Math.min(lw*.17,L/(n*3.2));let dots='';
+  for(let i=0;i<n;i++)dots+=`<circle cx="${-L/2+L*(i+.5)/n}" cy="0" r="${dr}" fill="#f2c230"/>`;
+  return `<g data-id="${o.id}" transform="translate(${p[0]} ${p[1]}) rotate(${th})">${s?`<rect x="${-L/2-4*f}" y="${-lw/2-4*f}" width="${L+8*f}" height="${lw+8*f}" fill="none" stroke="${A}" stroke-width="${2.5*f}"/>`:''}<rect x="${-L/2}" y="${-lw/2}" width="${L}" height="${lw}" rx="${lw*.1}" fill="#333"/>${dots}<rect x="${-L/2-4*f}" y="${-lw/2-4*f}" width="${L+8*f}" height="${lw+8*f}" fill="transparent"/></g>`}
+ if(o.t==='spot'){const p=pathW(o.s),r=(pw()-8)/2*f;return `<g data-id="${o.id}"><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="#e11d2a" stroke="${s?A:'none'}" stroke-width="${s?3*f:0}"/><circle cx="${p[0]}" cy="${p[1]}" r="${r+6*f}" fill="transparent"/></g>`}
+ if(o.t==='line'||o.t==='arrow'){let h=`<g data-id="${o.id}">${s?`<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${A}" stroke-opacity=".3" stroke-width="${10*f}" stroke-linecap="round"/>`:''}<line x1="${o.x1}" y1="${o.y1}" x2="${o.x2}" y2="${o.y2}" stroke="${c}" stroke-width="${sw}"/>`;
+  if(o.t==='arrow'){const L=Math.hypot(o.x2-o.x1,o.y2-o.y1)||1,u=[(o.x2-o.x1)/L,(o.y2-o.y1)/L],a=(o.hs||12)*f,n=[-u[1],u[0]];
+   h+=`<polygon points="${o.x2},${o.y2} ${o.x2-u[0]*a+n[0]*a*.38},${o.y2-u[1]*a+n[1]*a*.38} ${o.x2-u[0]*a-n[0]*a*.38},${o.y2-u[1]*a-n[1]*a*.38}" fill="${c}"/>`}
+  return h+hit(o.x1,o.y1,o.x2,o.y2)+'</g>'}
+ if(o.t==='rect')return `<g data-id="${o.id}"><rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="transparent" stroke="${s?A:c}" stroke-width="${sw}"/></g>`;
+ if(o.t==='note'){const ls=String(o.text).split('\n'),fs=o.size,w=Math.max(...ls.map(l=>l.length))*fs*.6;
+  return `<g data-id="${o.id}" transform="translate(${o.x} ${o.y}) rotate(${o.rot||0}) scale(${f})"><rect x="-3" y="${-fs}" width="${w+6}" height="${ls.length*fs*1.25+4}" fill="transparent" ${s?`stroke="${A}" stroke-dasharray="3 3" stroke-width="1"`:''}/><text font-size="${fs}" fill="${c}">${ls.map((l,i)=>`<tspan x="0" dy="${i?fs*1.25:0}">${esc(l)||' '}</tspan>`).join('')}</text></g>`}
+ if(o.t==='pdim'){const g=pd(o,o.off*f);if(!g||!g.d)return'';const hb=(o.as||10)*.7*f,fs=(o.size||14)*f,ln=`stroke="${c}" stroke-width="${(o.sw||1)*f}"`,bar=(q,u)=>`<line x1="${q[0]-u[0]*hb}" y1="${q[1]-u[1]*hb}" x2="${q[0]+u[0]*hb}" y2="${q[1]+u[1]*hb}" stroke="${c}" stroke-width="${(o.sw||1)*1.6*f}"/>`;
+  let ang=g.ang;if(ang>90)ang-=180;else if(ang<=-90)ang+=180;const up=[Math.sin(ang*Math.PI/180),-Math.cos(ang*Math.PI/180)],dot=g.out[0]*up[0]+g.out[1]*up[1],ab=o.side==='below'?dot<0:dot>=0,gp=(o.gap??8)*f,dd=ab?gp:-(gp+fs*.75),tp=[g.qm[0]+up[0]*dd,g.qm[1]+up[1]*dd];
+  return `<g data-id="${o.id}">${s?`<path d="${g.d}" fill="none" stroke="${A}" stroke-opacity=".35" stroke-width="${8*f}"/>`:''}<path d="${g.d}" fill="none" ${ln}/>${bar(g.q0,g.n0)}${bar(g.q1,g.n1)}<path d="${g.d}" fill="none" stroke="transparent" stroke-width="${16*f}"/><text data-txt="1" transform="translate(${tp[0]} ${tp[1]}) rotate(${ang})" font-size="${fs}" text-anchor="middle" fill="${c}" stroke="${HALO()}" stroke-width="${4*f}" paint-order="stroke">${esc(o.text||E.fmtFI(g.len))}</text></g>`}
+ if(o.t==='dim'){const P1=dpt(o.p1),P2=dpt(o.p2),g=E.dim({mode:o.mode,off:o.off*f},P1,P2),ah=(o.as||10)*f,fs=(o.size||14)*f,ln=`stroke="${c}" stroke-width="${(o.sw||1)*f}"`;
+  const bar=q=>`<line x1="${q[0]-g.n[0]*(o.as||10)*.7*f}" y1="${q[1]-g.n[1]*(o.as||10)*.7*f}" x2="${q[0]+g.n[0]*(o.as||10)*.7*f}" y2="${q[1]+g.n[1]*(o.as||10)*.7*f}" stroke="${c}" stroke-width="${(o.sw||1)*1.6*f}"/>`;
+  const lab=o.text||E.fmtFI(g.val),tw=lab.length*.6*fs,inside=g.val>tw+2*ah+8*f,u=g.u,mid=[(g.q1[0]+g.q2[0])/2,(g.q1[1]+g.q2[1])/2];
+  let tp=inside?mid:[g.q2[0]+u[0]*(ah+tw/2+5*f),g.q2[1]+u[1]*(ah+tw/2+5*f)];const gp=(o.gap??8)*f,dd=o.side==='below'?-(gp+fs*.75):gp;tp=[tp[0]+g.up[0]*dd,tp[1]+g.up[1]*dd];
+  return `<g data-id="${o.id}">${s?`<line x1="${g.q1[0]}" y1="${g.q1[1]}" x2="${g.q2[0]}" y2="${g.q2[1]}" stroke="${A}" stroke-opacity=".35" stroke-width="${8*f}"/>`:''}<line x1="${g.q1[0]}" y1="${g.q1[1]}" x2="${g.q2[0]}" y2="${g.q2[1]}" ${ln}/>${bar(g.q1)}${bar(g.q2)}<line x1="${g.q1[0]}" y1="${g.q1[1]}" x2="${g.q2[0]}" y2="${g.q2[1]}" stroke="transparent" stroke-width="${16*f}"/><text data-txt="1" transform="translate(${tp[0]} ${tp[1]}) rotate(${g.ang})" font-size="${fs}" text-anchor="middle" fill="${c}" stroke="${HALO()}" stroke-width="${4*f}" paint-order="stroke">${esc(lab)}</text></g>`}
+ return ''}
+function xPos(o){const f=1/LY.k;if(o.t==='diff'){const T=T0(),p=pathW(Math.min(T,o.from+o.len/2));return[p[0],p[1]-(pw()+18)*f]}
+ if(o.t==='lenia'||o.t==='spot'){const p=pathW(o.s);return[p[0],p[1]-(pw()+26)*f]}
+ if(o.t==='note')return[o.x,o.y-o.size*f*1.4];if(o.t==='dim'){const g=E.dim({mode:o.mode,off:o.off*f},dpt(o.p1),dpt(o.p2));return[(g.q1[0]+g.q2[0])/2-g.up[0]*20*f,(g.q1[1]+g.q2[1])/2-g.up[1]*20*f]}
+ if(o.t==='pdim'){const a=pd(o,o.off*f);return a?[a.qm[0]+a.out[0]*34*f,a.qm[1]+a.out[1]*34*f]:[0,0]}
+ if(o.t==='rect')return[o.x+o.w,o.y];return[o.x2,o.y2]}
+function handles(o){if(o.t==='pdim'){const g=pd(o,o.off/LY.k);return g?[g.q0,g.q1]:[]}if(o.t==='dim')return[dpt(o.p1),dpt(o.p2)];if(o.t==='line'||o.t==='arrow')return[[o.x1,o.y1],[o.x2,o.y2]];if(o.t==='rect')return[[o.x+o.w,o.y+o.h]];return[]}
+function legendSVG(y){const t=(s,x)=>`<text x="${x}" y="${y+4}" font-size="13" font-weight="600" fill="#222">${s}</text>`,
+ le=(x,n)=>`<rect x="${x}" y="${y-6}" width="38" height="13" rx="1.5" fill="#111"/>`+Array.from({length:n},(_,i)=>`<circle cx="${x+38*(i+.5)/n}" cy="${y+.5}" r="1.7" fill="#f2c230"/>`).join('');
+ return le(60,5)+t('5-Head Lenia (5.5")',106)+le(300,6)+t('6-Head Lenia (5")',346)+`<rect x="520" y="${y-7}" width="38" height="15" rx="3" fill="#fdd35c"/>`+t('Diffuser',568)+`<circle cx="730" cy="${y+.5}" r="7.5" fill="#e11d2a"/>`+t('Spot (6")',748)}
+function drawingMarkup(exp){EXP=exp;const k=LY.k,f=1/k;let h=`<g transform="translate(${LY.ox} ${LY.oy}) scale(${k})">`+profileSVG(f)+S.objs.map(o=>R(o,k,!exp&&o.id===sel)).join('');
+ if(!exp){if(draft)h+=R((draft.t==='dim'&&asPath(draft))||draft,k,false);const o=cur();if(o&&tool==='select'){handles(o).forEach((p,i)=>h+=`<circle data-h="${i}" cx="${p[0]}" cy="${p[1]}" r="${7*f}" fill="#fff" stroke="#2563eb" stroke-width="${2*f}"/>`);
+  const x=xPos(o);h+=`<g data-del="1" transform="translate(${x[0]} ${x[1]})"><circle r="${10*f}" fill="#e11d2a"/><text font-size="${15*f}" fill="#fff" text-anchor="middle" dominant-baseline="central" font-weight="700">×</text></g>`}}
+ h+='</g>'+legendSVG(LY.H-35);EXP=false;return h}
+function draw(){LY=layout();svg.setAttribute('viewBox',`0 0 1000 ${LY.H}`);svg.innerHTML=drawingMarkup(false);svg.style.touchAction=(tool!=='select'||sel)?'none':'auto';items();save()}
+function items(){const g={},add=(n,l)=>{const e=g[n]=g[n]||{c:0,l:0};e.c++;e.l+=l},p=S.prof,names={straight:'Profile',bend:'Bendable profile',L:'L-shape profile',quad:'4-side profile'};
+ add(`${names[p.type]} (${p.thick} mm)`,T0());
+ S.objs.forEach(o=>{if(o.t==='diff')add('Diffuser',Math.max(0,Math.min(o.len,T0()-o.from)));else if(o.t==='lenia')add(`${o.heads}-Head Lenia (${o.heads===5?'5.5':'5'}")`,0);else if(o.t==='spot')add('Spot (6")',0)});
+ $('#items').innerHTML=`<table><tr><th>Item</th><th>Qty</th><th>Length</th></tr>${Object.entries(g).map(([n,e])=>`<tr><td>${n}</td><td>${e.c}</td><td>${e.l?E.fmtFI(e.l):'–'}</td></tr>`).join('')}</table>`}
+// ---- profile controls (Apply) ----
+function clampObjs(){const T=T0();S.objs.forEach(o=>{if(o.t==='diff'){o.from=Math.min(o.from,Math.max(0,T-1));o.len=Math.min(o.len,T-o.from)}if(o.s!=null)o.s=Math.min(o.s,T);if(o.s0!=null){o.s0=Math.min(o.s0,T);o.s1=Math.min(o.s1,T)}});}
+const num=id=>parseFloat($(id).value),r2=v=>+(v/FT).toFixed(3);
+function vis(){const t=$('#pt').value,q=t==='quad';$('#bendf').style.display=t==='straight'||q?'none':'block';$('#brw').style.display=t==='bend'?'block':'none';$('#quadf').style.display=q?'block':'none';$('#tl').style.display=$('#tll').style.display=q?'none':''}
+function fields(){const p=S.prof;$('#pt').value=p.type;$('#pw').value=p.thick;$('#tl').value=r2(p.total);$('#bp').value=r2(p.first);$('#ba').value=p.ang;$('#br').value=r2(p.r);$('#ql').value=r2(p.first);$('#qw').value=r2(p.second??p.first/2);$('#sl').value=p.type==='straight'?'':r2(poOf(p).b)+' ft  ('+E.fmtFI(poOf(p).b)+')';$('#err').textContent='';vis();
+ $('#d_name').value=S.name||'';$('#d_date').value=S.date||'';$('#d_desc').value=S.desc||''}
+function apply(){const e=$('#err'),bad=m=>{e.textContent=m},t=$('#pt').value,total=num('#tl')*FT,first=t==='straight'?total:num('#bp')*FT,ang=t==='straight'?90:num('#ba'),r=t==='bend'?num('#br')*FT:S.prof.r;
+ if(t==='quad'){const a=num('#ql')*FT,b=num('#qw')*FT;if(!(a>0&&b>0))return bad('Enter a length and width greater than 0.');hist();const ch=S.prof.type!=='quad';S.prof={type:'quad',thick:+$('#pw').value,total:2*(a+b),first:a,second:b,ang:90,r:S.prof.r};if(ch)autoDims(S);clampObjs();fields();panels();draw();return}
+ if(!(total>0))return bad('Enter a total length greater than 0.');
+ if(t!=='straight'){if(!(first>0&&first<total))return bad('Bend point must be greater than 0 and less than the total length.');
+  if(!isFinite(ang)||Math.abs(ang)<1||Math.abs(ang)>(t==='bend'?180:170))return bad(`Bend angle must be 1–${t==='bend'?180:170}° (negative bends the other way).`);
+  if(t==='bend'&&!(r>0))return bad('Bend radius must be greater than 0.');
+  const min=E.prof({type:t,a:first,ang,r,b:0}).length;if(total<min-1e-6)return bad(`Total length must be at least ${E.fmtFI(min)} (first length${t==='bend'?' plus the curve':''}).`)}
+ hist();const ch=t!==S.prof.type||ang*S.prof.ang<0;S.prof={type:t,thick:+$('#pw').value,total,first,ang,r};if(ch)autoDims(S);
+ clampObjs();fields();panels();draw()}
+$('#apply').onclick=apply;
+$('#pt').onchange=()=>{vis();const tl=num('#tl'),bp=num('#bp');if(!(bp>0&&bp<tl))$('#bp').value=+(tl/2).toFixed(3);if(!isFinite(num('#ba')))$('#ba').value=90;if(!(num('#br')>0))$('#br').value=1};
+// ---- adding items ----
+const spread=(kind)=>{const T=T0(),c=S.objs.filter(o=>o.t===kind).length;return(T/2+170*c)%T};
+function add(o){hist();o.id=uid();S.objs.push(o);sel=o.id;panels();draw()}
+$('#addD').onclick=()=>{const T=T0(),L=num('#dl')*FT;if(!(L>0))return alert('Enter a diffuser length in feet.');add({t:'diff',from:0,len:Math.min(L,T)})};
+$('#addLe').onclick=()=>add({t:'lenia',heads:+$('#lh').value,s:spread('lenia')});
+$('#addS').onclick=()=>add({t:'spot',s:spread('spot')});
+$('#addN').onclick=()=>{const w=toW([500,Math.max(40,LY.oy-95)]);add({t:'note',x:w[0],y:w[1],text:$('#note').value||'Note',size:16,rot:0,color:'#111111'});$('#note').value=''};
+// ---- tools & pointer ----
+const HINT={select:'Click SVG to place start and end. Double-click text to edit. Use × to delete.',dim:'Click the start point, then the end point. Ends snap to profile points and stay linked. The line locks parallel to the profile. On a bendable profile the dimension follows the profile (curves included) between your two clicks; drag its end dots to slide it.',arrow:'Click start and end (or drag).',line:'Click start and end (or drag).',rect:'Click one corner, then the opposite corner.'};
+function setTool(t){tool=t;stage=null;draft=null;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));$('#hint').textContent=HINT[t];svg.style.cursor=t==='select'?'default':'crosshair';draw()}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(tool===b.dataset.tool?'select':b.dataset.tool));
+const VP=e=>{const r=svg.getBoundingClientRect();return[(e.clientX-r.left)*1000/r.width,(e.clientY-r.top)*LY.H/r.height]},toW=v=>[(v[0]-LY.ox)/LY.k,(v[1]-LY.oy)/LY.k];
+function snapW(w){const th=14/LY.k,an=E.prof(poOf(S.prof)).an;let b=null;for(const key in an){const q=an[key],d=Math.hypot(q[0]-w[0],q[1]-w[1]);if(d<th&&(!b||d<b.d))b={d,x:q[0],y:q[1],ref:1,pt:key}}return b||{x:w[0],y:w[1]}}
+function mk(t,s){const b={id:uid(),color:'#111111',sw:2};
+ if(t==='line'||t==='arrow')return{...b,t,x1:s.x,y1:s.y,x2:s.x,y2:s.y,hs:12};if(t==='rect')return{...b,t,x:s.x,y:s.y,w:0,h:0,ox:s.x,oy:s.y};
+ const p={x:s.x,y:s.y,ref:s.ref,pt:s.pt};return{...b,t:'dim',mode:$('#dm').value,p1:p,p2:{...p},off:-50,text:'',size:14,sw:1}}
+// keep a dimension parallel to the profile: slide the free end so the line matches the nearest profile direction (or horizontal/vertical)
+function profDirs(){const p=S.prof,A=p.ang*Math.PI/180,d=[[1,0],[0,1]];if(p.type==='L'||p.type==='bend')d.push([Math.cos(A),Math.sin(A)]);return d}
+function asPath(d,force){if(S.prof.type!=='bend'||d.t!=='dim'||d.mode==='h'||d.mode==='v')return null;const po=poOf(S.prof),sOf=p=>p.ref?E.anchorS(po,p.pt):E.nearestS(po,[p.x,p.y]),near=p=>force||p.ref||Math.hypot(...E.pointAt(po,sOf(p)).map((v,i)=>v-[p.x,p.y][i]))<60/LY.k,a=sOf(d.p1),b=sOf(d.p2);
+ if(!(near(d.p1)&&near(d.p2)&&Math.abs(b-a)>1))return null;const q={id:d.id,t:'pdim',s0:a,s1:b,off:50,text:d.text||'',size:d.size||14,sw:d.sw||1,color:d.color||'#111111',side:d.side||'above'};if(d.as)q.as=d.as;return q}
+function lockParallel(p1,p2,tol){const dx=p2.x-p1.x,dy=p2.y-p1.y,L=Math.hypot(dx,dy);if(L<1e-6)return false;let best=null;
+ profDirs().forEach(d=>{const ang=Math.acos(Math.min(1,Math.abs(dx*d[0]+dy*d[1])/L))*180/Math.PI;if(ang<=tol&&(!best||ang<best.ang))best={d,ang}});
+ if(!best)return false;const d=best.d,t=dx*d[0]+dy*d[1];
+ if(!p2.ref){p2.x=p1.x+d[0]*t;p2.y=p1.y+d[1]*t;return true}
+ if(!p1.ref){p1.x=p2.x-d[0]*t;p1.y=p2.y-d[1]*t;return true}return false}
+function upd(o,s){if(o.t==='line'||o.t==='arrow')[o.x2,o.y2]=[s.x,s.y];else if(o.t==='rect'){o.x=Math.min(o.ox,s.x);o.y=Math.min(o.oy,s.y);o.w=Math.abs(s.x-o.ox);o.h=Math.abs(s.y-o.oy)}else{Object.assign(o.p2,{x:s.x,y:s.y,ref:s.ref,pt:s.pt});if(o.mode==='auto'&&S.prof.type!=='bend')lockParallel(o.p1,o.p2,15)}}
+function commit(){let d=draft;const f=1/LY.k;let ok=true;
+ if(d.t==='line'||d.t==='arrow')ok=Math.hypot(d.x2-d.x1,d.y2-d.y1)>6*f;else if(d.t==='rect')ok=d.w>6*f&&d.h>6*f;else ok=Math.hypot(d.p2.x-d.p1.x,d.p2.y-d.p1.y)>6*f;
+ const pdm=ok&&asPath(d);if(pdm)d=draft=pdm;
+ if(ok){hist();delete d.ox;delete d.oy;if(d.mode==='auto')d.mode='aligned';S.objs.push(d);sel=d.id}draft=null;stage=null;setTool('select');panels()}
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);const w=toW(VP(e)),t=e.target;
+ if(t.closest('[data-del]')&&sel){hist();delObj(sel);panels();draw();return}
+ if(tool!=='select'){const s=snapW(w);if(stage&&stage.wait){upd(draft,s);commit();return}draft=mk(tool,s);stage={wait:false,x:e.clientX,y:e.clientY};draw();return}
+ const hd=t.dataset&&t.dataset.h,h=t.closest('[data-id]');
+ if(hd!=null&&hd!==''&&cur()){hist();drag={m:'h',i:+hd,o:cur()};return}
+ if(h){sel=h.dataset.id;const o=cur(),po=poOf(S.prof);drag={m:'move',o,orig:JSON.stringify(o),w0:w,moved:0,g:o.t==='diff'?E.nearestS(po,w)-o.from:0};if(t.closest('[data-txt]')&&(o.t==='dim'||o.t==='pdim'))drag.m='txt'}else{sel=null;drag=null}
+ panels();draw()});
+svg.addEventListener('pointermove',e=>{const w=toW(VP(e));
+ if(stage&&draft){upd(draft,snapW(w));draw();return}
+ if(!drag)return;const d=drag,o=d.o,po=poOf(S.prof),T=E.prof(po).length;
+ if(d.m==='txt'){if(!d.moved){hist();d.moved=1}const m=textMid(o);o.side=((w[0]-m.p[0])*m.up[0]+(w[1]-m.p[1])*m.up[1])>=0?'above':'below';draw();return}
+ if(d.m==='move'){if(!d.moved){hist();d.moved=1}
+  if(o.t==='diff')o.from=Math.max(0,Math.min(T-o.len,E.nearestS(po,w)-d.g));else if(o.t==='lenia'||o.t==='spot')o.s=E.nearestS(po,w);
+  else{const Or=JSON.parse(d.orig),dx=w[0]-d.w0[0],dy=w[1]-d.w0[1];Object.assign(o,Or);
+   if(o.t==='dim'){const g=E.dim({mode:o.mode,off:0},dpt(o.p1),dpt(o.p2));o.off=Or.off+(dx*g.n[0]+dy*g.n[1])*LY.k}
+   else if(o.t==='pdim'){const a=pd(o,0);if(a)o.off=Or.off+(dx*a.out[0]+dy*a.out[1])*LY.k}
+   else if(o.t==='note'||o.t==='rect'){o.x+=dx;o.y+=dy}else{o.x1+=dx;o.x2+=dx;o.y1+=dy;o.y2+=dy}}draw()}
+ else if(d.m==='h'){const s=snapW(w);if(o.t==='pdim'){numS(o);o['s'+d.i]=s.ref?E.anchorS(po,s.pt):E.nearestS(po,w)}else if(o.t==='dim'){Object.assign(o[d.i?'p2':'p1'],{x:s.x,y:s.y,ref:s.ref,pt:s.pt})}else if(o.t==='line'||o.t==='arrow'){if(d.i)[o.x2,o.y2]=[s.x,s.y];else[o.x1,o.y1]=[s.x,s.y]}else if(o.t==='rect'){o.w=Math.max(1,s.x-o.x);o.h=Math.max(1,s.y-o.y)}draw();panels()}});
+const up=e=>{if(stage&&draft&&!stage.wait){if(Math.hypot(e.clientX-stage.x,e.clientY-stage.y)>10)commit();else stage.wait=true;return}if(drag){drag=null;panels();draw()}};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',()=>{drag=null});
+svg.addEventListener('dblclick',e=>{const h=e.target.closest('[data-id]');if(h&&cur()&&cur().t==='note'){const ta=$('#edit textarea');if(ta){ta.focus();ta.select()}}
+ else if(h&&cur()&&cur().t==='dim'){const o=cur(),v=prompt('Dimension text (leave empty to show the measured length):',o.text||E.fmtFI(E.dim({mode:o.mode,off:0},dpt(o.p1),dpt(o.p2)).val));if(v!==null){hist();o.text=v.trim();panels();draw()}}});
+// ---- edit selected ----
+function panels(){const o=cur(),box=$('#edit');FL=[];if(!o){box.hidden=true;return}box.hidden=false;
+ const P=(k,l,t,x={})=>FL.push({k,l,t,...x}),C=(l,get,set,t,x={})=>FL.push({l,get,set,t,...x}),T=T0();
+ const NM={diff:'Diffuser',lenia:o.heads+'-Head Lenia',spot:'Spot',note:'Note',dim:'Dimension',pdim:'Profile dimension (follows curve)',arrow:'Arrow',line:'Line',rect:'Rectangle'}[o.t];let nt='';
+ if(o.t==='diff'){C('Length (ft)',o=>o.len/FT,(o,v)=>{v*=FT;if(o.from+v>T+1e-6)return'The diffuser would run past the end of the profile ('+E.fmtFI(T)+' long).';o.len=v},'ft',{min:.001});
+  C('Start (ft from profile start)',o=>o.from/FT,(o,v)=>{v*=FT;if(v>=T)return'Start must be inside the profile.';o.from=v;if(o.from+o.len>T)o.len=T-o.from},'ft',{min:0});nt='Drag it along the profile. It follows bends.'}
+ else if(o.t==='lenia'||o.t==='spot'){C('Position (ft from profile start)',o=>o.s/FT,(o,v)=>{v*=FT;if(v>T)return'Position is beyond the end of the profile.';o.s=v},'ft',{min:0});nt=o.t==='spot'?'Spot (6 in). Drawn to fit inside the profile.':`${o.heads}-Head Lenia (${o.heads===5?'5.5':'5'} in). Drawn to fit inside the profile.`}
+ else if(o.t==='note'){P('text','Text','area');P('size','Text size (px)','num',{min:6});P('rot','Rotation °','num');P('color','Colour','col')}
+ else if(o.t==='dim'){P('mode','Type','sel',{opts:[['aligned','Aligned'],['h','Horizontal'],['v','Vertical']]});P('side','Text position','sel',{opts:[['above','Above the line'],['below','Below the line']]});P('off','Line distance (px)','num');P('gap','Text distance from line (px)','num',{min:0});P('size','Text height (px)','num',{min:6});P('sw','Line thickness (px)','num',{min:.5});P('as','End bar size (px)','num',{min:3});P('text','Dimension text (blank = automatic)','txt');P('color','Colour','col');nt='Drag the line to move it, or drag the end dots to resize it. Double-click to edit its text.'}
+ else if(o.t==='pdim'){C('Start (ft from profile start)',o=>pds(o)[0]/FT,(o,v)=>{v*=FT;if(v>T)return'Beyond the end of the profile.';numS(o);o.s0=v},'ft',{min:0});C('End (ft from profile start)',o=>pds(o)[1]/FT,(o,v)=>{v*=FT;if(v>T)return'Beyond the end of the profile.';numS(o);o.s1=v},'ft',{min:0});P('off','Line distance from profile (px)','num');P('gap','Text distance from line (px)','num',{min:0});P('side','Text position','sel',{opts:[['above','Outside the curve'],['below','Inside the curve']]});P('size','Text height (px)','num',{min:6});P('sw','Line thickness (px)','num',{min:.5});P('as','End bar size (px)','num',{min:3});P('text','Dimension text (blank = automatic)','txt');P('color','Colour','col');nt='Follows the profile along its straight parts and the curve. Drag the line to move it, or drag the end dots to resize it along the profile.'}
+ else if(o.t==='line'||o.t==='arrow'){C('Length (ft)',o=>Math.hypot(o.x2-o.x1,o.y2-o.y1)/FT,(o,v)=>{const L=Math.hypot(o.x2-o.x1,o.y2-o.y1)||1;v*=FT;o.x2=o.x1+(o.x2-o.x1)*v/L;o.y2=o.y1+(o.y2-o.y1)*v/L},'ft',{min:.001});
+  C('Angle °',o=>Math.atan2(o.y2-o.y1,o.x2-o.x1)*180/Math.PI,(o,v)=>{const L=Math.hypot(o.x2-o.x1,o.y2-o.y1);o.x2=o.x1+L*Math.cos(v*Math.PI/180);o.y2=o.y1+L*Math.sin(v*Math.PI/180)},'num');P('sw','Thickness (px)','num',{min:.5});P('color','Colour','col')}
+ else if(o.t==='rect'){C('Width (ft)',o=>o.w/FT,(o,v)=>{o.w=v*FT},'ft',{min:.001});C('Height (ft)',o=>o.h/FT,(o,v)=>{o.h=v*FT},'ft',{min:.001});P('sw','Line (px)','num',{min:.5});P('color','Colour','col')}
+ let h=`<h4>Edit selected: ${NM}</h4><div class="g2">`;
+ FL.forEach((f,i)=>{const v=f.get?f.get(o):o[f.k];let el;
+  if(f.t==='ft')el=`<input data-f="${i}" type="number" step="any" value="${+v.toFixed(3)}">`;
+  else if(f.t==='num')el=`<input data-f="${i}" type="number" step="any" value="${+(+(v??(f.k==='as'?10:f.k==='gap'?8:f.k==='sw'?1:0))).toFixed(3)}">`;
+  else if(f.t==='col')el=`<input data-f="${i}" type="color" value="${v||'#111111'}">`;
+  else if(f.t==='area')el=`<textarea data-f="${i}" rows="2">${esc(v)}</textarea>`;
+  else if(f.t==='sel')el=`<select data-f="${i}">${f.opts.map(([a,b])=>`<option value="${a}" ${v===a?'selected':''}>${b}</option>`).join('')}</select>`;
+  else el=`<input data-f="${i}" value="${esc(v||'')}">`;
+  h+=`<div><label class="lab">${f.l}</label>${el}</div>`});
+ h+=`</div>${nt?`<p class="hint">${nt}</p>`:''}<div class="r" style="margin-top:10px"><button data-a="dup">Duplicate</button><button data-a="del">Delete</button></div>${o.t==='dim'&&!(o.p1.ref&&o.p2.ref)?'<div class="r" style="margin-top:8px"><button data-a="par">Make parallel to profile</button></div>':''}${o.t==='dim'&&S.prof.type==='bend'?'<div class="r" style="margin-top:8px"><button data-a="path">Follow profile curve</button></div>':''}`;box.innerHTML=h}
+$('#edit').addEventListener('change',e=>{const i=e.target.dataset.f;if(i==null)return;const f=FL[i],o=cur();if(!o)return;let v=e.target.value;
+ if(f.t==='ft'||f.t==='num'){v=parseFloat(v);if(!isFinite(v)){panels();return}if(f.min!=null&&v<f.min){alert('Value is too small.');panels();return}}
+ const snap=snapshot();hist();const er=f.set?f.set(o,v):(o[f.k]=v,0);if(er){alert(er);restore(snap);undo.pop()}panels();draw()});
+$('#edit').addEventListener('click',e=>{const a=e.target.dataset.a,o=cur();if(!a||!o)return;hist();
+ if(a==='del')delObj(o.id);
+ if(a==='path'){const q=asPath(o,true);if(q){S.objs[S.objs.indexOf(o)]=q;sel=q.id}else alert('Not possible for this dimension.')}
+ if(a==='par'){if(!lockParallel(o.p1,o.p2,90))alert('Both ends are fixed to profile points, so this dimension already follows the profile.');else o.mode='aligned'}
+ if(a==='dup'){const c=JSON.parse(JSON.stringify(o));c.id=uid();delete c.auto;const f=1/LY.k;if(c.t==='diff')c.from=Math.min(c.from+c.len,Math.max(0,T0()-c.len));else if(c.s!=null)c.s=Math.min(T0(),c.s+170);else if(c.t==='dim'||c.t==='pdim')c.off+=(c.t==='pdim'?25:-25);else if(c.t==='note'||c.t==='rect'){c.x+=20*f;c.y+=20*f}else{c.x1+=20*f;c.x2+=20*f;c.y1+=20*f;c.y2+=20*f}S.objs.push(c);sel=c.id}
+ panels();draw()});
+// ---- header / details ----
+$('#d_name').oninput=e=>{S.name=e.target.value;save()};$('#d_desc').oninput=e=>{S.desc=e.target.value;save()};$('#d_date').onchange=e=>{S.date=e.target.value||today();save()};
+$('#bU').onclick=()=>{if(undo.length){redo.push(snapshot());restore(undo.pop());panels()}};$('#bR').onclick=()=>{if(redo.length){undo.push(snapshot());restore(redo.pop());panels()}};
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(c&&k==='z'){e.preventDefault();e.shiftKey?$('#bR').click():$('#bU').click()}else if(c&&k==='y'){e.preventDefault();$('#bR').click()}
+ else if((k==='delete'||k==='backspace')&&cur()){hist();delObj(sel);panels();draw()}else if(k==='escape')setTool('select')});
+// ---- saved drawings ----
+function load(s){S=s;DB.cur=s.id;sel=null;undo=[];redo=[];draft=stage=null;setTool('select');fields();panels();draw()}
+function openDrawing(id){save();load(DB.items[id]);$('#ov').hidden=true}
+function newDrawing(){save();load(blank());$('#ov').hidden=true}
+$('#bN').onclick=newDrawing;
+function libList(){const q=$('#lq').value.toLowerCase().trim(),L=Object.values(DB.items).sort((a,b)=>b.updated-a.updated).filter(d=>(`${d.name} ${d.desc}`).toLowerCase().includes(q));
+ $('#ll').innerHTML=L.length?L.map(d=>`<div class="li"><b>${esc(d.name||'Untitled drawing')}${d.id===S.id?' <small>(open)</small>':''}</b><small>${esc((d.desc||'').slice(0,110))}</small><br><small>${d.date.split('-').reverse().join('-')} · edited ${new Date(d.updated).toLocaleString()}</small><div class="r" style="margin-top:6px"><button data-o="${d.id}" class="pri">Open &amp; edit</button><button data-x="${d.id}">Delete</button></div></div>`).join(''):'<small>No saved drawings found.</small>'}
+$('#bD').onclick=()=>{save();const ov=$('#ov');ov.innerHTML=`<div class="box"><div class="r"><input id="lq" type="search" placeholder="Search by name or description"><button id="lc">Close</button></div><div id="ll"></div></div>`;ov.hidden=false;libList();
+ $('#lq').oninput=libList;$('#lc').onclick=()=>ov.hidden=true;
+ $('#ll').onclick=e=>{const o=e.target.dataset.o,x=e.target.dataset.x;if(o)openDrawing(o);if(x&&confirm('Delete this saved drawing permanently?')){delete DB.items[x];if(window.epCloudDelete)window.epCloudDelete(x).catch(e=>console.error('Firestore delete failed:',e));if(x===S.id)load(blank());try{localStorage.setItem(LK,JSON.stringify(DB))}catch(e){}libList()}}};
+// ---- export (same drawing markup + header; legend is part of every drawing) ----
+const wrap=(s,n)=>{const out=[];String(s||'').split('\n').forEach(p=>{let l='';p.split(/\s+/).forEach(w=>{if((l+' '+w).trim().length>n){out.push(l);l=w}else l=(l+' '+w).trim()});out.push(l)});return out.filter((x,i,a)=>x||i<a.length-1)};
+function buildSVG(){LY=layout();const W=1600,sc=1.6,dl=wrap(S.desc,100).filter(Boolean),hdr=120+(dl.length?dl.length*30+12:0),H=Math.ceil(hdr+LY.H*sc);
+ const hd=`<text x="40" y="52" font-size="36" font-weight="700" fill="#222">${esc(S.name||'Track layout')}</text><text x="40" y="92" font-size="26" fill="#222">Date: ${S.date.split('-').reverse().join('-')}</text>`+dl.map((l,i)=>`<text x="40" y="${128+i*30}" font-size="24" fill="#222">${i?'':'<tspan font-weight="700">Description: </tspan>'}${esc(l)}</text>`).join('')+`<line x1="40" x2="1560" y1="${hdr-8}" y2="${hdr-8}" stroke="#bbb"/>`;
+ return{W,H,s:`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="system-ui,Arial,sans-serif"><rect width="100%" height="100%" fill="#fff"/>${hd}<g transform="translate(0 ${hdr}) scale(${sc})">${drawingMarkup(true)}</g></svg>`}}
+$('#bX').onclick=()=>{const r=buildSVG(),img=new Image(),url=URL.createObjectURL(new Blob([r.s],{type:'image/svg+xml'})),nm=(S.name||'track-layout').replace(/[^\w-]+/g,'_');
+ img.onload=()=>{const c=document.createElement('canvas');c.width=r.W*2;c.height=r.H*2;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  const png=c.toDataURL('image/png'),ov=$('#ov');ov.innerHTML=`<div class="r" style="width:100%;max-width:580px"><a href="${url}" download="${nm}.svg"><button class="pri" style="width:100%">Download SVG</button></a><a href="${png}" download="${nm}.png"><button style="width:100%">Download PNG</button></a><button id="cls">Close</button></div><small style="color:#fff">If a download is blocked, long-press / right-click the image to save it.</small><img src="${png}">`;ov.hidden=false;$('#cls').onclick=()=>ov.hidden=true;draw()};
+ img.onerror=()=>alert('Could not build the image.');img.src=url};
+// ---- boot ----
+window.addEventListener('ep-cloud-merged',e=>{const merged=e.detail?.db;if(!merged?.items)return;DB.items=merged.items;if(merged.cur)DB.cur=merged.cur;try{localStorage.setItem(LK,JSON.stringify(DB))}catch(_){};if(DB.items[S.id]&&((DB.items[S.id].updated||0)>(S.updated||0))){S=DB.items[S.id];fields();panels();draw()} });
+if(TESTS.some(t=>!t[1]))console.warn(TESTS.filter(t=>!t[1]));
+addEventListener('resize',draw);fields();setTool('select');panels();draw();
+</script>
+<script type="module">
+// Firebase connection: reuses the existing STAFF-REPORT Firebase Web App.
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCq2K0gLhY95ZFRvIrKltjkG7q5hlpj8IA",
+  authDomain: "staff-report-99bdb.firebaseapp.com",
+  projectId: "staff-report-99bdb",
+  storageBucket: "staff-report-99bdb.firebasestorage.app",
+  messagingSenderId: "886903229220",
+  appId: "1:886903229220:web:4f33f0676b5c8af4fec1b1"
+};
+
+const app = initializeApp(firebaseConfig, 'eleven-pearl-track-designer');
+const db = getFirestore(app);
+const drawings = collection(db, 'trackDesignerDrawings');
+let ready = false;
+let pending = Promise.resolve();
+
+window.epCloudSave = async drawing => {
+  if (!ready) return;
+  const payload = JSON.parse(JSON.stringify(drawing));
+  await setDoc(doc(drawings, payload.id), {
+    drawing: payload,
+    updated: payload.updated || Date.now(),
+    app: 'eleven-pearl-track-designer',
+    syncedAt: serverTimestamp()
+  });
+  const status = document.querySelector('#st');
+  if (status) status.textContent = 'Saved · cloud synced';
+};
+window.epCloudDelete = async id => {
+  if (!ready) return;
+  await deleteDoc(doc(drawings, id));
+};
+
+(async () => {
+  const status = document.querySelector('#st');
+  try {
+    if (status) status.textContent = 'Connecting to cloud…';
+    const snap = await getDocs(drawings);
+    const remote = {};
+    snap.forEach(item => {
+      const data = item.data();
+      if (data && data.drawing && data.drawing.id) remote[data.drawing.id] = data.drawing;
+    });
+
+    // Merge by updated timestamp. Newer local drawings are uploaded; newer cloud
+    // drawings replace local copies. Existing unrelated Firestore collections are untouched.
+    const localDB = JSON.parse(localStorage.getItem('ep-drawings-v2') || '{"cur":null,"items":{}}');
+    localDB.items = localDB.items || {};
+    let changedLocal = false;
+    for (const [id, cloudDrawing] of Object.entries(remote)) {
+      const localDrawing = localDB.items[id];
+      if (!localDrawing || (cloudDrawing.updated || 0) > (localDrawing.updated || 0)) {
+        localDB.items[id] = cloudDrawing;
+        changedLocal = true;
+      }
+    }
+    for (const [id, localDrawing] of Object.entries(localDB.items)) {
+      const cloudDrawing = remote[id];
+      if (!cloudDrawing || (localDrawing.updated || 0) > (cloudDrawing.updated || 0)) {
+        pending = pending.then(() => setDoc(doc(drawings, id), {
+          drawing: localDrawing,
+          updated: localDrawing.updated || Date.now(),
+          app: 'eleven-pearl-track-designer',
+          syncedAt: serverTimestamp()
+        }));
+      }
+    }
+    await pending;
+    localStorage.setItem('ep-drawings-v2', JSON.stringify(localDB));
+    ready = true;
+
+    // Refresh the in-memory drawing library without disrupting an already-open local drawing.
+    const appDB = window.DB;
+    // DB is intentionally not exported by the designer; reload only when cloud has
+    // a newer version of the currently open drawing, using the current local state.
+    const currentId = document.querySelector('#d_name')?.value;
+    if (changedLocal) {
+      // Ask the main script to adopt the merged library and repaint its list/current drawing.
+      window.dispatchEvent(new CustomEvent('ep-cloud-merged', { detail: { db: localDB } }));
+    }
+    if (status) status.textContent = 'Cloud connected · drawings synced';
+  } catch (err) {
+    console.error('Firebase connection error:', err);
+    if (status) status.textContent = 'Cloud unavailable · local saving still works';
+  }
+})();
+</script>
+</body></html>
