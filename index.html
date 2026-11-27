@@ -367,8 +367,9 @@ addEventListener('resize',draw);fields();setTool('select');panels();draw();
 </script>
 <script type="module">
 // Firebase connection: reuses the existing STAFF-REPORT Firebase Web App.
+// Real-time listener keeps every open browser/device in sync.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { getFirestore, collection, doc, getDocs, setDoc, deleteDoc, serverTimestamp, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: "AIzaSyCq2K0gLhY95ZFRvIrKltjkG7q5hlpj8IA",
@@ -382,11 +383,29 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig, 'eleven-pearl-track-designer');
 const db = getFirestore(app);
 const drawings = collection(db, 'trackDesignerDrawings');
+const LOCAL_KEY = 'ep-drawings-v2';
 let ready = false;
 let pending = Promise.resolve();
+let applyingRemote = false;
+
+function readLocalDB() {
+  try {
+    const value = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{"cur":null,"items":{}}');
+    if (value && value.items) return value;
+  } catch (e) { console.warn('Could not read local drawing backup:', e); }
+  return { cur: null, items: {} };
+}
+function writeLocalDB(value) {
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(value)); }
+  catch (e) { console.error('Could not update local drawing backup:', e); }
+}
+function dispatchMerged(dbValue) {
+  writeLocalDB(dbValue);
+  window.dispatchEvent(new CustomEvent('ep-cloud-merged', { detail: { db: dbValue } }));
+}
 
 window.epCloudSave = async drawing => {
-  if (!ready) return;
+  if (!ready || applyingRemote) return;
   const payload = JSON.parse(JSON.stringify(drawing));
   await setDoc(doc(drawings, payload.id), {
     drawing: payload,
@@ -410,13 +429,11 @@ window.epCloudDelete = async id => {
     const remote = {};
     snap.forEach(item => {
       const data = item.data();
-      if (data && data.drawing && data.drawing.id) remote[data.drawing.id] = data.drawing;
+      if (data?.drawing?.id) remote[data.drawing.id] = data.drawing;
     });
 
-    // Merge by updated timestamp. Newer local drawings are uploaded; newer cloud
-    // drawings replace local copies. Existing unrelated Firestore collections are untouched.
-    const localDB = JSON.parse(localStorage.getItem('ep-drawings-v2') || '{"cur":null,"items":{}}');
-    localDB.items = localDB.items || {};
+    // Initial merge: keep the newest copy of each drawing.
+    const localDB = readLocalDB();
     let changedLocal = false;
     for (const [id, cloudDrawing] of Object.entries(remote)) {
       const localDrawing = localDB.items[id];
@@ -429,7 +446,7 @@ window.epCloudDelete = async id => {
       const cloudDrawing = remote[id];
       if (!cloudDrawing || (localDrawing.updated || 0) > (cloudDrawing.updated || 0)) {
         pending = pending.then(() => setDoc(doc(drawings, id), {
-          drawing: localDrawing,
+          drawing: JSON.parse(JSON.stringify(localDrawing)),
           updated: localDrawing.updated || Date.now(),
           app: 'eleven-pearl-track-designer',
           syncedAt: serverTimestamp()
@@ -437,19 +454,42 @@ window.epCloudDelete = async id => {
       }
     }
     await pending;
-    localStorage.setItem('ep-drawings-v2', JSON.stringify(localDB));
+    writeLocalDB(localDB);
     ready = true;
+    if (changedLocal) dispatchMerged(localDB);
 
-    // Refresh the in-memory drawing library without disrupting an already-open local drawing.
-    const appDB = window.DB;
-    // DB is intentionally not exported by the designer; reload only when cloud has
-    // a newer version of the currently open drawing, using the current local state.
-    const currentId = document.querySelector('#d_name')?.value;
-    if (changedLocal) {
-      // Ask the main script to adopt the merged library and repaint its list/current drawing.
-      window.dispatchEvent(new CustomEvent('ep-cloud-merged', { detail: { db: localDB } }));
-    }
-    if (status) status.textContent = 'Cloud connected · drawings synced';
+    // Listen continuously. Changes from another device are merged into the local
+    // library and the currently open drawing is repainted by the main app script.
+    onSnapshot(drawings, snapshot => {
+      const latestDB = readLocalDB();
+      let changed = false;
+      snapshot.docChanges().forEach(change => {
+        const data = change.doc.data();
+        const id = data?.drawing?.id || change.doc.id;
+        if (change.type === 'removed') {
+          if (latestDB.items[id]) { delete latestDB.items[id]; changed = true; }
+          return;
+        }
+        const cloudDrawing = data?.drawing;
+        if (!cloudDrawing?.id) return;
+        const localDrawing = latestDB.items[id];
+        if (!localDrawing || (cloudDrawing.updated || 0) > (localDrawing.updated || 0)) {
+          latestDB.items[id] = cloudDrawing;
+          changed = true;
+        }
+      });
+      if (changed) {
+        applyingRemote = true;
+        dispatchMerged(latestDB);
+        applyingRemote = false;
+        if (status) status.textContent = 'Live sync · latest drawings received';
+      }
+    }, err => {
+      console.error('Firestore real-time listener failed:', err);
+      if (status) status.textContent = 'Live sync disconnected · local saving still works';
+    });
+
+    if (status) status.textContent = 'Cloud connected · live sync enabled';
   } catch (err) {
     console.error('Firebase connection error:', err);
     if (status) status.textContent = 'Cloud unavailable · local saving still works';
